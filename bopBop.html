@@ -1,0 +1,194 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>bopBop</title>
+<meta name="claude:search" content="bopBop is a photo headbop maker. Upload a picture and it nods, sways and bounces to a beat. Pick from 26 motions such as head bang, left side bop, right side bop, full body bounce and heartbeat, tune speed, intensity and smoothness, choose an aspect ratio and download the result as an MP4 video.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#fff7e3;--fg:#1d1b16;--card:#fff;--line:#e6dcc0;--ac:#ff5a3c;--mut:#6b6455;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--fg:#f4eedd;--card:#24211a;--line:#3a3629;--mut:#a89f88;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17150f;--fg:#f4eedd;--card:#24211a;--line:#3a3629;--mut:#a89f88;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 14px 40px}
+h1{margin:4px 0 0;font:900 40px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:-1px}
+h1 span{display:inline-block;color:var(--ac);animation:bop .66s ease-in-out infinite alternate}
+@keyframes bop{to{transform:translateY(6px) rotate(-5deg)}}
+.sub{margin:-8px 0 0;color:var(--mut)}
+main{width:min(100%,520px);display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
+.wrap{position:relative;width:fit-content;max-width:100%;margin:auto;touch-action:none}
+canvas{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;background:#000;cursor:crosshair}
+#mk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--ac),0 2px 8px #0008;pointer-events:none}
+.hint{font-size:12.5px;color:var(--mut);margin:0}
+button,select{font:inherit;color:var(--fg)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:99px;padding:12px 22px;font-weight:800;cursor:pointer}
+.btn.alt{background:var(--fg);color:var(--bg)}.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:7px;max-height:210px;overflow-y:auto}
+.chips button{background:transparent;border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;font-size:13.5px}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+label>span:first-child{min-width:112px}output{min-width:42px;text-align:right;color:var(--mut)}
+input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
+select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{flex-direction:column;align-items:stretch;gap:4px}
+#st{font-size:13px;color:var(--mut);min-height:18px}
+</style></head><body>
+<h1>bop<span>Bop</span></h1><p class="sub">ছবি দাও, বিট-এ নাচিয়ে MP4 নাও</p>
+<main>
+<div class="card">
+ <div class="row"><label class="btn alt" style="cursor:pointer;gap:6px">📷 Upload pic<input id="file" type="file" accept="image/*" hidden></label>
+ <button class="btn" id="play">▶ Play</button></div>
+ <div class="wrap"><canvas id="cv" width="720" height="720" aria-label="Preview of the bopping photo"></canvas><div id="mk"></div></div>
+ <p class="hint">🎯 ঘাড়ের জায়গায় ট্যাপ বা ড্র্যাগ করো: এর উপরের অংশ মাথা হিসেবে নড করবে, নিচের অংশ শরীর।</p>
+</div>
+<div class="card"><h2>Motion (26)</h2><div class="chips" id="chips"></div></div>
+<div class="card"><h2>Settings</h2>
+ <label><span>Rhythm speed</span><input id="bpm" type="range" min="60" max="180" value="100"><output id="bpmo">100</output></label>
+ <label><span>Motion intensity</span><input id="amt" type="range" min="0" max="250" value="100"><output id="amto">100%</output></label>
+ <label><span>Smoothness</span><input id="smo" type="range" min="0" max="100" value="55"><output id="smoo">55</output></label>
+ <label><span>Head area</span><input id="soft" type="range" min="3" max="40" value="12"><output id="softo">12</output></label>
+ <label><span>Zoom</span><input id="zoom" type="range" min="80" max="150" value="105"><output id="zoomo">105%</output></label>
+ <label><span>Beat sound</span><select id="snd"><option value="boom">Boom bap</option><option value="trap">Trap</option><option value="house">House</option><option value="chill">Chill</option><option value="none">No sound</option></select></label>
+ <label><span>Volume</span><input id="vol" type="range" min="0" max="100" value="80"><output id="volo">80</output></label>
+</div>
+<div class="card"><h2>MP4 download</h2>
+ <div class="grid">
+  <label>Ratio<select id="ratio"><option value="1">1:1 Square</option><option value="0.5625">9:16 Reels / Shorts</option><option value="1.7778">16:9 YouTube</option><option value="0.8">4:5 Feed</option><option value="0.75">3:4</option><option value="1.3333">4:3</option><option value="orig">Original photo</option></select></label>
+  <label>Size<select id="res"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
+  <label>Frame rate<select id="fps"><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></label>
+  <label>Length<select id="len"><option value="5">5 sec</option><option value="8" selected>8 sec</option><option value="15">15 sec</option><option value="30">30 sec</option></select></label>
+  <label>Fit<select id="fit"><option value="fill">Fill frame</option><option value="fit">Fit whole pic</option></select></label>
+  <label>Audio<select id="rsnd"><option value="1">With beat</option><option value="0">Silent</option></select></label>
+ </div>
+ <button class="btn" id="rec">⏺ Make video</button>
+ <button class="btn alt" id="save" hidden>⬇ Save video</button>
+ <div id="st" role="status"></div>
+ <p class="hint">ভিডিও রেকর্ড হতে লেংথ-এর সমান সময় লাগবে, ট্যাব খোলা রেখো।</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv');
+const T=Math.PI*2,d=p=>Math.pow((1+Math.cos(T*p))/2,2.2),s1=b=>Math.sin(Math.PI*b),sn=b=>Math.sin(T*b);
+const D={hx:0,hy:0,hr:0,hs:1,bx:0,by:0,br:0,bs:1,ll:0,rr:0,lx:0,rx:0},K=Object.keys(D);
+const PR=[
+['Classic nod',b=>({hy:.04*d(b),hs:1-.05*d(b)})],
+['Smooth nod',b=>({hy:.035*(.5-.5*Math.cos(T*b)),hr:.02*s1(b)})],
+['Double-time nod',b=>({hy:.03*d(2*b)})],
+['Head bang',b=>({hy:.07*d(b),hr:.06*s1(b),hs:1-.06*d(b)})],
+['Slow chill',b=>({hy:.025*s1(b/2),hr:.05*s1(b/2)})],
+['Tilt left-right',b=>({hr:.16*s1(b)})],
+['Head sway',b=>({hx:.04*s1(b),hr:.05*s1(b)})],
+['Head circle',b=>({hx:.03*Math.cos(Math.PI*b),hy:.03*s1(b)})],
+['Chin dip',b=>({hy:.03*d(b),hr:-.06*d(b)})],
+['Swag lean',b=>({hr:.12*s1(b/2),hx:.02*s1(b/2)})],
+['Body bounce',b=>({by:.03*d(b),bs:1+.015*d(b)})],
+['Full-body bounce',b=>({by:.03*d(b),bs:1+.012*d(b),hy:.03*d(b)})],
+['Shoulder shimmy',b=>({ll:.02*sn(b),rr:-.02*sn(b),hr:.03*sn(b)})],
+['Left side bop',b=>({ll:.06*d(b),lx:-.02*d(b),br:-.04*d(b),hr:-.05*d(b)})],
+['Right side bop',b=>({rr:.06*d(b),rx:.02*d(b),br:.04*d(b),hr:.05*d(b)})],
+['Left-right bop',b=>({ll:.06*d(b/2),rr:.06*d(b/2-.5),br:.04*s1(b),hr:.05*s1(b)})],
+['Body sway',b=>({bx:.03*s1(b),br:.05*s1(b)})],
+['Zoom pulse',b=>({bs:1+.06*d(b)})],
+['Heartbeat',b=>({bs:1+.05*(d(b)+.6*d(b-.3))})],
+['Jelly wobble',b=>({hy:.02*Math.sin(T*b+1),hr:.06*s1(b/2*2)*.5,by:.015*sn(b),br:.03*s1(b),hs:1+.03*Math.sin(T*b+1)})],
+['Dance step',b=>({br:.06*s1(b),bx:.025*s1(b),by:.015*Math.abs(s1(b)),hr:-.06*s1(b)})],
+['Robot',b=>{const k=Math.floor(b*2)%4;return{hr:[0,.1,0,-.1][k],hy:.015*(k%2),bx:[0,.01,0,-.01][k]}}],
+['Earthquake',b=>({hx:.008*Math.sin(T*6*b),hy:.008*Math.sin(T*7.3*b),bx:.006*Math.sin(T*5*b)})],
+['Float',b=>({by:.02*s1(b/2),hy:.015*Math.sin(Math.PI*b/2+1),hr:.04*s1(b/4)})],
+['Bass drop',b=>({hy:.08*d(b/4),bs:1+.05*d(b/4),by:.03*d(b/4)})],
+['Wave',b=>({hr:.08*s1(b),br:.04*Math.sin(Math.PI*b-.8),ll:.02*s1(b),rr:.02*Math.sin(Math.PI*b-1.6)})]];
+const S={i:0,piv:[.5,.78],iw:1,ih:1};
+PR.forEach((p,i)=>{const e=document.createElement('button');e.textContent=p[0];e.setAttribute('aria-pressed',i==0);e.onclick=()=>{S.i=i;[...$('chips').children].forEach((c,j)=>c.setAttribute('aria-pressed',j==i))};$('chips').appendChild(e)});
+for(const[i,o,f]of[['bpm','bpmo',v=>v],['amt','amto',v=>v+'%'],['smo','smoo',v=>v],['soft','softo',v=>v],['zoom','zoomo',v=>v+'%'],['vol','volo',v=>v]])$(i).addEventListener('input',()=>{$(o).textContent=f($(i).value);if(i=='vol'&&vol)vol.gain.value=$(i).value/100;if(i=='zoom')mark()});
+// ---------- WebGL ----------
+const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const VS=`attribute vec2 a;uniform vec2 piv;uniform float soft,ar,zoom;uniform vec4 H,B,S,R;varying vec2 v;
+vec2 rot(vec2 q,float r){float c=cos(r),s=sin(r);return vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
+void main(){vec2 p=a;v=a;vec2 A=vec2(ar,1.);
+float wh=smoothstep(piv.y+soft,piv.y-soft,p.y);
+vec2 q=rot((p-piv)*A,H.z)*vec2(1./H.w,H.w);
+vec2 pos=mix(p,piv+q/A+H.xy,wh);
+vec2 o=vec2(.5,1.);vec2 bq=rot((pos-o)*A,B.z)*B.w;pos=o+bq/A+B.xy;
+float lo=smoothstep(piv.y-.1,piv.y+.25,p.y);
+float wl=smoothstep(.62,.12,p.x)*lo,wr=smoothstep(.38,.88,p.x)*lo;
+pos.y+=wl*S.x+wr*S.y;pos.x+=wl*S.z+wr*S.w;
+pos=(pos-.5)*zoom+.5;
+gl_Position=vec4((pos.x*R.x+(1.-R.x)/2.)*2.-1.,1.-(pos.y*R.y+(1.-R.y)/2.)*2.,0.,1.);}`;
+const FS=`precision mediump float;uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=texture2D(t,v);}`;
+const VB=`attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}`;
+function mk(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);return p}
+const pm=mk(VS,FS),pb=mk(VB,FS),U={};
+['piv','soft','ar','zoom','H','B','S','R'].forEach(n=>U[n]=gl.getUniformLocation(pm,n));
+const N=40,vs=[],ix=[];for(let y=0;y<=N;y++)for(let x=0;x<=N;x++)vs.push(x/N,y/N);
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*(N+1)+x;ix.push(i,i+1,i+N+1,i+1,i+N+2,i+N+1)}
+const mb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vs),gl.STATIC_DRAW);
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,0,1,1,0,1]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+function tex(src,old){const t=old||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
+let imgTex,bgTex,pic;
+function fit(){const W=cv.width,H=cv.height,f=$('fit').value=='fit'?Math.min:Math.max,s=f(W/S.iw,H/S.ih);return{wp:S.iw*s/W,hp:S.ih*s/H}}
+function buildBg(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d'),s=Math.max(c.width/S.iw,c.height/S.ih)*1.15;
+ x.filter='blur(28px) brightness(.7)';x.drawImage(pic,(c.width-S.iw*s)/2,(c.height-S.ih*s)/2,S.iw*s,S.ih*s);bgTex=tex(c,bgTex)}
+function setSize(){let r=$('ratio').value;r=r=='orig'?Math.min(2.5,Math.max(.4,S.iw/S.ih)):+r;const sh=+$('res').value,e=n=>Math.round(n/2)*2;
+ cv.width=r>=1?e(sh*r):sh;cv.height=r>=1?sh:e(sh/r);if(pic)buildBg();mark()}
+function loadPic(src,piv){const c=document.createElement('canvas'),m=Math.min(1,2048/Math.max(src.width,src.height));c.width=Math.round(src.width*m);c.height=Math.round(src.height*m);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ pic=c;S.iw=c.width;S.ih=c.height;S.piv=piv;imgTex=tex(c,imgTex);setSize()}
+const cur=K.map(k=>D[k]);
+function draw(){const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);if(!imgTex)return;
+ gl.useProgram(pb);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindTexture(gl.TEXTURE_2D,bgTex);gl.drawArrays(gl.TRIANGLES,0,6);
+ gl.useProgram(pm);gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bindTexture(gl.TEXTURE_2D,imgTex);
+ const{wp,hp}=fit(),c=cur;
+ gl.uniform2f(U.piv,S.piv[0],S.piv[1]);gl.uniform1f(U.soft,$('soft').value/100);gl.uniform1f(U.ar,S.iw/S.ih);gl.uniform1f(U.zoom,$('zoom').value/100);
+ gl.uniform4f(U.H,c[0],c[1],c[2],c[3]);gl.uniform4f(U.B,c[4],c[5],c[6],c[7]);gl.uniform4f(U.S,c[8],c[9],c[10],c[11]);gl.uniform4f(U.R,wp,hp,0,0);
+ gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
+function mark(){const{wp,hp}=fit(),z=$('zoom').value/100;$('mk').style.left=(((S.piv[0]-.5)*z+.5)*wp+(1-wp)/2)*100+'%';$('mk').style.top=(((S.piv[1]-.5)*z+.5)*hp+(1-hp)/2)*100+'%'}
+function setPiv(e){const r=cv.getBoundingClientRect(),{wp,hp}=fit(),z=$('zoom').value/100,cl=v=>Math.max(0,Math.min(1,v));
+ S.piv=[cl((((e.clientX-r.left)/r.width-(1-wp)/2)/wp-.5)/z+.5),cl((((e.clientY-r.top)/r.height-(1-hp)/2)/hp-.5)/z+.5)];mark()}
+let drag=false;cv.onpointerdown=e=>{drag=true;cv.setPointerCapture(e.pointerId);setPiv(e)};cv.onpointermove=e=>drag&&setPiv(e);cv.onpointerup=cv.onpointercancel=()=>drag=false;
+$('ratio').onchange=$('res').onchange=setSize;$('fit').onchange=mark;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{loadPic(im,[.5,.55]);URL.revokeObjectURL(u);st('Photo ready. ঘাড়ের পয়েন্ট ঠিক করে Play চাপো।')};im.onerror=()=>st('এই ছবি খোলা গেল না।');im.src=u};
+// ---------- audio ----------
+let ac,vol,dest,noise,nextT=0,step=0,playing=false,phase=0,lastT=0;
+const G={boom:{k:[0,7,10],s:[4,12],b:[0,7],h:2},trap:{k:[0,6,11],s:[8],b:[0,6,11],h:1},house:{k:[0,4,8,12],s:[4,12],b:[2,6,10,14],h:2},chill:{k:[0,10],s:[8],b:[0],h:4}};
+const bpm=()=>+$('bpm').value;
+function audio(){if(!ac){ac=new AudioContext();vol=ac.createGain();vol.gain.value=$('vol').value/100;vol.connect(ac.destination);dest=ac.createMediaStreamDestination();vol.connect(dest);
+ noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}ac.resume()}
+function hit(t,k){const g=ac.createGain();g.connect(vol);let s;
+ if(k=='k'||k=='b'){s=ac.createOscillator();s.frequency.setValueAtTime(k=='k'?150:55,t);s.frequency.exponentialRampToValueAtTime(k=='k'?42:48,t+.15);s.connect(g)}
+ else{s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=k=='s'?1500:7000;s.connect(f);f.connect(g)}
+ const L=k=='h'?.05:k=='s'?.18:.35;g.gain.setValueAtTime(k=='h'?.15:k=='k'?.9:.4,t);g.gain.exponentialRampToValueAtTime(.001,t+L);s.start(t);s.stop(t+L)}
+setInterval(()=>{if(!playing||$('snd').value=='none')return;const g=G[$('snd').value];while(nextT<ac.currentTime+.12){const s=step%16;if(s%g.h==0)hit(nextT,'h');for(const k of['k','s','b'])if(g[k].includes(s))hit(nextT,k);nextT+=15/bpm();step++}},25);
+function start(){audio();playing=true;step=0;nextT=ac.currentTime+.1;phase=-.1*bpm()/60;lastT=ac.currentTime;$('play').textContent='⏸ Stop'}
+function stop(){playing=false;$('play').textContent='▶ Play'}
+$('play').onclick=()=>playing?stop():start();
+$('snd').onchange=()=>{step=0;if(ac)nextT=ac.currentTime+.1};
+// ---------- loop ----------
+function frame(){requestAnimationFrame(frame);const t=ac?ac.currentTime:performance.now()/1e3,dt=Math.min(Math.max(t-lastT,0),.1);lastT=t;
+ if(playing)phase+=dt*bpm()/60;
+ const o=Object.assign({},D,playing?PR[S.i][1](phase):{}),A=$('amt').value/100,k=1-Math.exp(-dt*(60-$('smo').value*.52));
+ K.forEach((n,i)=>{const v=(n=='hs'||n=='bs')?1+(o[n]-1)*A:o[n]*A;cur[i]+=(v-cur[i])*k});draw()}
+// ---------- record + save ----------
+let rec=null,blob=null,ext='mp4';const st=m=>$('st').textContent=m;
+$('rec').onclick=()=>{
+ if(rec)return;if(!window.MediaRecorder)return st('এই ব্রাউজারে ভিডিও রেকর্ড চলে না। Chrome বা Safari ব্যবহার করো।');
+ const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mt)return st('ভিডিও ফরম্যাট সাপোর্ট নেই।');
+ blob=null;$('save').hidden=true;$('rec').disabled=true;['ratio','res','fps','len'].forEach(i=>$(i).disabled=true);
+ const len=+$('len').value,fps=+$('fps').value;audio();start();
+ const stream=cv.captureStream(fps);if($('rsnd').value=='1'&&$('snd').value!='none')dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const ch=[];try{rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:Math.round(cv.width*cv.height*fps*.12)})}catch(e){$('rec').disabled=false;return st('Recorder চালু করা গেল না।')}
+ rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ rec.onstop=()=>{clearInterval(tm);ext=mt.includes('mp4')?'mp4':'webm';blob=new Blob(ch,{type:mt.split(';')[0]});rec=null;$('rec').disabled=false;['ratio','res','fps','len'].forEach(i=>$(i).disabled=false);$('save').hidden=false;
+  st(ext=='mp4'?'Video ready ✓ ('+(blob.size/1048576).toFixed(1)+' MB)':'Video ready (WebM, এই ব্রাউজার MP4 দেয় না; Chrome/Safari-তে MP4 পাবে)')};
+ rec.start(250);const t0=performance.now(),tm=setInterval(()=>{const l=len-(performance.now()-t0)/1e3;st('Recording… '+Math.max(0,Math.ceil(l))+'s')},250);setTimeout(()=>rec&&rec.stop(),len*1000)};
+$('save').onclick=async()=>{if(!blob)return;const name='bopBop-'+Date.now()+'.'+ext;
+ try{const dl=window.claude?.use?await claude.use('downloads'):null;
+  if(dl){await dl.save({filename:name,data:blob});st('Saved ✓')}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();st('Download started')}}
+ catch(e){st(e&&e.code=='declined'?'Save বাতিল হয়েছে।':'Save হলো না। আবার চেষ্টা করো।')}};
+// ---------- default picture ----------
+(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#ffd36e');g.addColorStop(1,'#ff6b4a');x.fillStyle=g;x.fillRect(0,0,1024,1024);
+ x.font='760px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🗿',512,520);loadPic(c,[.5,.82])})();
+requestAnimationFrame(frame);
+</script></body></html>
